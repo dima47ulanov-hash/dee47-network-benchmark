@@ -43,13 +43,15 @@ HTTP следует системному прокси .NET. Прямые сок�
 
 В P2P данные могут идти напрямую между игроками. Выделенный сервер сам ведёт симуляцию. Облачный ретранслятор принимает данные по одному клиентскому соединению и доставляет их по другому. В игре с авторитетным хостом его пропускная способность, очереди и обработка могут повлиять на других игроков, даже если у каждого свой участок до облака. Роль сессии выбирается вручную.
 
-Photon публикует регионы и метод подбора Best Region по задержке к доступным выбранному AppId регионам. Порты зависят от продукта и транспорта. IP и порт наблюдаемой сессии недостаточны, чтобы подтвердить регион Photon или измерить игровой RTT R.E.P.O. В этой версии проверка Photon измеряет TLS к глобальному Name Server либо предоставленному подтверждённому WSS-имени. Для игрового сравнения полезно фиксировать одинаковую роль и игровой режим и сверяться с собственными показателями игры, если она их выводит.
+Photon относит R.E.P.O. к Fusion Shared Mode. По описанию Photon, облако ретранслирует снимки состояния клиентов, а полномочия над объектами разделены. Задержка до участника, который отвечает за конкретный объект, и его задержка до облака могут влиять на свежесть доставляемого состояния. Роль создателя комнаты сама по себе не доказывает, что весь трафик проходит через его компьютер.
+
+Photon публикует регионы и метод подбора Best Region по задержке к доступным выбранному AppId регионам. Порты зависят от продукта и транспорта. IP и порт наблюдаемой сессии недостаточны, чтобы подтвердить регион Photon или измерить игровой RTT R.E.P.O. В этой версии проверка Photon измеряет TLS к глобальному Name Server либо предоставленному подтверждённому WSS-имени. Для игрового сравнения фиксируйте одинаковую роль и игровой режим и сверяйтесь с собственными показателями игры, если она их выводит.
 
 IP Helper сообщает TCP-адреса и локальные UDP-привязки. ETW, включаемый отдельно, добавляет UDP-пиры и объёмы наблюдаемых событий. TCP RTT читается только если ОС уже собирает TCP EStats. Для UDP-RTT нужны данные игрового протокола. ETW-события могут пропускаться, что видно по счётчику. Игра и античит не модифицируются.
 
 ## Источники
 
-- [Photon Realtime regions](https://doc.photonengine.com/realtime/current/connection-and-authentication/regions) и [порты Photon](https://doc.photonengine.com/realtime/v5/connection-and-authentication/tcp-and-udp-port-numbers)
+- [Топология R.E.P.O. по документации Photon](https://doc.photonengine.com/fusion/v2/video-tutorials/kill-your-servers), [регионы Fusion](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/regions) и [порты Photon](https://doc.photonengine.com/realtime/v5/connection-and-authentication/tcp-and-udp-port-numbers)
 - [Windows IP Helper](https://learn.microsoft.com/en-us/windows/win32/iphlp/ip-helper-start-page), [TCP EStats](https://learn.microsoft.com/en-us/windows/win32/api/tcpestats/ns-tcpestats-tcp_estats_path_rod_v0)
 - [RFC 792: ICMP](https://www.rfc-editor.org/rfc/rfc792), [RFC 9293: TCP](https://www.rfc-editor.org/rfc/rfc9293), [RFC 9110: HTTP](https://www.rfc-editor.org/rfc/rfc9110), [RFC 8484: DoH](https://www.rfc-editor.org/rfc/rfc8484)
 - [RFC 7567: очередь и AQM](https://www.rfc-editor.org/rfc/rfc7567), [Cloudflare network quality](https://speed.cloudflare.com/about), [VPN Benchmark](https://dee47.ru/vpn-benchmark/)

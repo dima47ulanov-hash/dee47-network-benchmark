@@ -16,7 +16,7 @@ flowchart LR
 
 - **Core** has protocol measurements, pacing, cancellation, statistics, comparison, exchange and release verification. It has no GUI or OS shell dependency.
 - **App** is WPF on .NET 10 LTS. Windows APIs provide process socket tables and optional ETW. WPF keeps the UI Windows-native with no browser runtime. UI strings, graphs and native theme handling share the desktop process.
-- **Catalog** is seed JSON. A locally edited copy overrides the packaged file. Web VPN Benchmark catalog endpoints are re-used. Desktop and web results use different measurement semantics. The web export format is documented in its own project and is not included in desktop rankings.
+- **Catalog** is seed JSON. A locally edited copy overrides the packaged file. Web VPN Benchmark endpoints are re-used. JSON exports from web method version 2 import with their transport mode and cache-busting settings. Imported web runs compare only with web runs. The public IP in the web export is discarded.
 - **Local data** uses a per-user folder outside the Velopack application directory. One desktop process per Windows user writes history and settings atomically.
 - **Release** uses a pinned P-256 public key, signed time-limited channel policies, persistent per-channel monotonic serial tracking, HTTPS and SHA-256 asset verification. Velopack handles package application. Application startup does not auto-apply a pending package. User confirmation rechecks authorization.
 - **Deployment** uses a pull agent with public read-only GitHub access. It can write only release files and has no access to signing keys. The feedback process has a separate account and private spool.

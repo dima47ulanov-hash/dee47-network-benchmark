@@ -271,7 +271,7 @@ internal sealed partial class MainWindow
         Paragraph(L("Два параллельных потока по 12 МиБ на каждое направление. Bufferbloat показывает изменение HTTP-задержки под нагрузкой при наличии не менее трёх отсчётов. Используйте сервер с явно разрешёнными тестами.",
             "Two parallel 12 MiB streams per direction. Bufferbloat reports the change in HTTP latency under load when at least three samples are available. Choose a server that permits these transfers."));
         var down = Entry("https://speed.cloudflare.com/__down?bytes=12582912", 270);
-        var up = Entry("https://speed.cloudflare.com/__up", 270);
+        var up = Entry("https://speed.cloudflare.com/__up?bytes=12582912", 270);
         var latency = Entry("https://speed.cloudflare.com/__down?bytes=0", 270);
         page.Children.Add(RowOf(Field("Download GET", down), Field("Upload POST", up), Field("Latency GET", latency)));
         async Task Transfer(bool loaded) => await RunJobAsync(async stop =>
@@ -286,5 +286,28 @@ internal sealed partial class MainWindow
                 $"↑ Δ {Number(result.UploadLoadedMs - result.IdleMs)} ms (n={result.UpSamples})\n");
         });
         page.Children.Add(RowOf(AsyncButton("Speedtest", () => Transfer(false)), AsyncButton("Bufferbloat", () => Transfer(true))));
+        Subheading(L("Диагностика Proxmox", "Proxmox diagnostics"));
+        Paragraph(L("Проверка DNS, ICMP, доступности порта управления и TLS. Для TLS требуется действующая цепочка сертификатов. Запросы к административным API не выполняются.",
+            "Check DNS, ICMP, management port reachability and TLS. TLS requires a trusted certificate chain. No requests are sent to administrative APIs."));
+        var proxmox = Entry("", 255);
+        var proxmoxPort = Entry("8006", 70, 5);
+        var proxmoxReport = Output("", 132);
+        page.Children.Add(RowOf(Field(L("Имя или IP сервера", "Server name or IP"), proxmox),
+            Field(L("Порт", "Port"), proxmoxPort), AsyncButton(L("Проверить Proxmox", "Test Proxmox"), () =>
+                RunJobAsync(async stop =>
+                {
+                    if (proxmox.Text.Trim().Length == 0 || !int.TryParse(proxmoxPort.Text, out int number) || number is < 1 or > 65535)
+                        throw new ArgumentException(L("Укажите имя сервера и порт 1–65535.", "Enter a server name and port 1–65535."));
+                    var target = new Target("proxmox", "local", "Proxmox", proxmox.Text.Trim(), Method.Dns, number);
+                    proxmoxReport.Clear();
+                    foreach (var method in new[] { Method.Dns, Method.Icmp, Method.Tcp, Method.Tls })
+                    {
+                        stop.ThrowIfCancellationRequested();
+                        var sample = await probes.MeasureAsync(target with { Method = method }, new(1, 2000), stop);
+                        proxmoxReport.AppendText($"{method}: {Number(sample.Ms)} ms · {sample.Detail}\n");
+                        await Task.Delay(250, stop);
+                    }
+                }))));
+        page.Children.Add(proxmoxReport);
     }
 }

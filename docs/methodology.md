@@ -41,13 +41,15 @@ Minimum and maximum are the extremes of successful observations. The mean is sen
 
 A P2P game can exchange data directly between peers. A dedicated server runs the simulation. A cloud relay receives a client's data and sends it over other clients' connections. In a game where the host is authoritative, delays or congestion on the host's network can affect other players even while their own links to the cloud are healthy. Session role is a manual label.
 
+Photon identifies R.E.P.O. as a Fusion Shared Mode game. Photon Cloud relays state snapshots, while clients share authority over objects. The path of the client that controls an object can affect how quickly its updates reach the other players. The room creator label alone cannot establish that the game's traffic traverses that player's machine.
+
 Photon documents regions and a Best Region selection method for available regions in a Photon AppId. Protocols and server roles determine ports. A process peer IP and port alone cannot verify the R.E.P.O. region or game RTT. The infrastructure check measures TLS to the global Name Server or a supplied verified WSS hostname. For comparisons, hold the game role and mode constant and use game-provided metrics when available.
 
 IP Helper exposes TCP peers and local UDP binding information. Optional ETW adds UDP peers and observed network bytes. TCP RTT is reported only when Windows already collects TCP EStats for the connection. UDP game RTT needs an upstream protocol telemetry source. Lost ETW events are counted. The monitor retains connection metadata and no packet payloads.
 
 ## Sources
 
-- [Photon Realtime regions](https://doc.photonengine.com/realtime/current/connection-and-authentication/regions) and [port numbers](https://doc.photonengine.com/realtime/v5/connection-and-authentication/tcp-and-udp-port-numbers)
+- [R.E.P.O. topology from Photon](https://doc.photonengine.com/fusion/v2/video-tutorials/kill-your-servers), [Fusion regions](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/regions), and [port numbers](https://doc.photonengine.com/realtime/v5/connection-and-authentication/tcp-and-udp-port-numbers)
 - [Windows IP Helper](https://learn.microsoft.com/en-us/windows/win32/iphlp/ip-helper-start-page) and [TCP EStats](https://learn.microsoft.com/en-us/windows/win32/api/tcpestats/ns-tcpestats-tcp_estats_path_rod_v0)
 - [RFC 792: ICMP](https://www.rfc-editor.org/rfc/rfc792), [RFC 9293: TCP](https://www.rfc-editor.org/rfc/rfc9293), [RFC 9110: HTTP](https://www.rfc-editor.org/rfc/rfc9110), [RFC 8484: DoH](https://www.rfc-editor.org/rfc/rfc8484)
 - [RFC 7567: AQM](https://www.rfc-editor.org/rfc/rfc7567), [Cloudflare Network Quality](https://speed.cloudflare.com/about), [VPN Benchmark](https://dee47.ru/vpn-benchmark/)

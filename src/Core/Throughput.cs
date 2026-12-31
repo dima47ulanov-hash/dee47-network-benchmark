@@ -42,7 +42,6 @@ public static class Throughput
                     using var response = await SendAsync(timing, HttpMethod.Get, latency, null, attempt.Token);
                     if (response.IsSuccessStatusCode)
                     {
-                        await response.Content.CopyToAsync(Stream.Null, attempt.Token);
                         result.Add(watch.Elapsed.TotalMilliseconds);
                     }
                 }
