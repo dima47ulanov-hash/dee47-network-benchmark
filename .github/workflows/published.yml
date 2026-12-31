@@ -1,0 +1,69 @@
+name: Check public availability
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [stable, beta]
+      version:
+        description: Expected release version without leading v
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-public:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify public page, mirrors, and installer range download
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$CHANNEL" == stable || "$CHANNEL" == beta ]]
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+          origin=https://dee47.ru
+          github=https://github.com/dima47ulanov-hash/dee47-network-benchmark/releases/download
+          curl --fail --silent --show-error --connect-timeout 12 --max-time 25 "$origin/vpn-benchmark/" -o page.html
+          grep -F 'id="windows-app"' page.html >/dev/null
+          for image in windows-ru.png windows-en.png; do
+            curl --fail --silent --show-error --head --connect-timeout 12 --max-time 25 "$origin/vpn-benchmark/$image" -o /dev/null
+          done
+          curl --fail --silent --show-error --connect-timeout 12 --max-time 25 "$origin/windows-benchmark/feed/$CHANNEL.json" -o origin.json
+          curl --fail --silent --show-error --location --connect-timeout 12 --max-time 25 "$github/update-feeds/$CHANNEL.json" -o fallback.json
+          cmp origin.json fallback.json
+          python3 - <<'PY'
+          import base64
+          import datetime
+          import json
+          import os
+          import pathlib
+          import re
+          feed = json.loads(pathlib.Path("origin.json").read_bytes())
+          payload = base64.b64decode(feed["payload"], validate=True)
+          signature = base64.b64decode(feed["signature"], validate=True)
+          policy = json.loads(payload)
+          assert policy["app"] == "dee47.NetworkBenchmark"
+          assert policy["channel"] == os.environ["CHANNEL"]
+          assert policy["version"] == os.environ["VERSION"] and not policy["withdrawn"]
+          assert datetime.datetime.fromisoformat(policy["expires"]) > datetime.datetime.now(datetime.timezone.utc)
+          filename, = [file["name"] for file in policy["files"] if file["kind"] == "installer"]
+          assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.exe", filename)
+          pathlib.Path("filename").write_text(filename)
+          pathlib.Path("payload").write_bytes(payload)
+          pathlib.Path("signature").write_bytes(signature)
+          PY
+          openssl pkey -pubin -inform DER -in release/public-key.der -out public.pem
+          openssl dgst -sha256 -verify public.pem -signature signature payload
+          exe="$(cat filename)"
+          for url in "$origin/windows-benchmark/versions/v$VERSION/$exe" "$github/v$VERSION/$exe"; do
+            code="$(curl --fail --silent --show-error --location --range 0-4095 --max-filesize 8192 --connect-timeout 12 --max-time 25 -o installer.prefix -w '%{http_code}' "$url")"
+            [[ "$code" == 206 ]]
+            [[ "$(wc -c < installer.prefix)" == 4096 ]]
+          done
