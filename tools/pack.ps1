@@ -27,6 +27,8 @@ if ($AuthenticodeThumbprint) {
 & $Vpk pack --packId dee47.NetworkBenchmark --packVersion $version --packDir $publish --runtime win-x64 `
     --channel $Channel --outputDir $outDir --mainExe Dee47.NetworkBenchmark.exe --packTitle 'dee47 Network Benchmark' `
     --packAuthors dee47 --releaseNotes (Join-Path $repo 'CHANGELOG.md') @sign
-$files = Get-ChildItem $outDir -File | Where-Object Name -Match '\.(nupkg|exe|zip)$' | Sort-Object Name
+$files = Get-ChildItem $outDir -File | Where-Object {
+    $_.Extension -in '.exe','.zip' -or $_.Name -like "*-$version-$Channel-*.nupkg"
+} | Sort-Object Name
 $hashes = $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant(), $_.Name }
 $hashes | Set-Content (Join-Path $outDir 'SHA256SUMS.txt') -Encoding ascii

@@ -51,8 +51,11 @@ public sealed class Probes : IDisposable
                 case Method.Icmp:
                     using (var ping = new Ping())
                     {
-                        var reply = await ping.SendPingAsync(address, TimeSpan.FromMilliseconds(options.TimeoutMs),
-                            new byte[32], new PingOptions(64, false), stop);
+                        stop.ThrowIfCancellationRequested();
+                        // Let the ICMP API observe the reply deadline after the packet is sent.
+                        var remaining = Math.Max(1, options.TimeoutMs - resolution.ElapsedMilliseconds);
+                        var reply = await ping.SendPingAsync(address, TimeSpan.FromMilliseconds(remaining),
+                            new byte[32], new PingOptions(64, false), token);
                         return new(time, reply.Status == IPStatus.Success ? reply.RoundtripTime : null,
                             reply.Status == IPStatus.Success ? address.ToString() : reply.Status.ToString(),
                             reply.Status == IPStatus.TimedOut);

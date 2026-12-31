@@ -48,7 +48,8 @@ public static class Data
 
     public static void Validate(Run run)
     {
-        if (run.Id == Guid.Empty || run.Connection is null || run.Connection.Length is < 1 or > 100 ||
+        if (run is null || run.Id == Guid.Empty || run.Connection is null || run.Connection.Length is < 1 or > 100 ||
+            run.Origin is not ("desktop-v1" or "web-v2") ||
             run.Options is null || run.Series is null || run.Series.Length is < 1 or > 500)
             throw new InvalidDataException("Invalid benchmark run.");
         run.Options.Validate();
@@ -102,7 +103,7 @@ public static class Data
         return pieces.GroupBy(r => r.Id).Select(group =>
         {
             Run first = group.First();
-            if (group.Any(r => r.Connection != first.Connection || r.Time != first.Time || r.Options != first.Options))
+            if (group.Any(r => r.Connection != first.Connection || r.Time != first.Time || r.Options != first.Options || r.Origin != first.Origin))
                 throw new InvalidDataException("Conflicting CSV run metadata.");
             return first with { Series = group.Select(r => r.Series[0]).ToArray() };
         }).ToArray();
@@ -124,7 +125,8 @@ public static class Compare
     public static Comparison[] Runs(IReadOnlyList<Run> runs, IReadOnlyDictionary<string, double> weights)
     {
         if (runs.Count < 2) throw new ArgumentException("Select at least two runs.");
-        var sets = runs.Select(run => run.Series.ToLookup(s => Key(run, s.Target))).ToArray();
+        var sets = runs.Select(run => run.Series.Where(s => s.Samples.Length == run.Options.Count)
+            .ToLookup(s => Key(run, s.Target))).ToArray();
         var rows = new List<Comparison>();
         foreach (var group in sets[0])
         {
@@ -151,7 +153,7 @@ public static class Compare
         return rows.ToArray();
     }
 
-    private static (Method, string, int, AddressMode, int, int, int, int) Key(Run run, Target target) =>
-        (target.Method, target.Endpoint, target.Port, run.Options.Family, run.Options.TimeoutMs,
+    private static (string, Method, string, int, string?, AddressMode, int, int, int, int) Key(Run run, Target target) =>
+        (run.Origin, target.Method, target.Endpoint, target.Port, target.MeasurementMode, run.Options.Family, run.Options.TimeoutMs,
          run.Options.IntervalMs, run.Options.Count, run.Options.Parallelism);
 }

@@ -11,7 +11,7 @@ public enum AddressMode { System, IPv4, IPv6 }
 
 public sealed record Target(string Id, string Category, string Name, string Endpoint,
     Method Method, int Port = 0, string? Location = null, string? Source = null, bool Anycast = false,
-    string? NameRu = null, bool Quick = false, bool Disabled = false);
+    string? NameRu = null, bool Quick = false, bool Disabled = false, string? MeasurementMode = null);
 
 public sealed record ProbeOptions(int Count = 10, int TimeoutMs = 2500, int IntervalMs = 500,
     int Parallelism = 4, AddressMode Family = AddressMode.System)
@@ -26,7 +26,8 @@ public sealed record ProbeOptions(int Count = 10, int TimeoutMs = 2500, int Inte
 
 public sealed record Sample(DateTimeOffset Time, double? Ms, string Detail, bool EchoMiss = false);
 public sealed record Series(Target Target, Sample[] Samples);
-public sealed record Run(Guid Id, DateTimeOffset Time, string Connection, ProbeOptions Options, Series[] Series);
+public sealed record Run(Guid Id, DateTimeOffset Time, string Connection, ProbeOptions Options, Series[] Series,
+    string Origin = "desktop-v1");
 public sealed record Metrics(int Attempts, double? Min, double? Mean, double? Median, double? Max,
     double? P95, double? P99, double? Jitter, double FailurePercent, double? EchoMissPercent)
 {

@@ -16,7 +16,7 @@ dotnet run --project tests/Checks/Checks.csproj -c Release
 dotnet run --project src/App/App.csproj
 ```
 
-Local results, settings and session metadata use `%LOCALAPPDATA%\dee47\NetworkBenchmark`. For per-process UDP peers and byte counters, start network ETW explicitly. The app can request Windows elevation when there is no active test or session.
+Local results, settings and session metadata use `%LOCALAPPDATA%\dee47\NetworkBenchmark`. To keep separate portable data, launch with `--data-dir <absolute directory>`. For per-process UDP peers and byte counters, start network ETW explicitly. The app can request Windows elevation when there is no active test or session.
 
 ## Project
 

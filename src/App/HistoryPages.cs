@@ -11,7 +11,8 @@ internal sealed partial class MainWindow
 {
     private sealed record HistoryItem(Run Run)
     {
-        public string Caption => $"{Run.Time.ToLocalTime():g} · {Run.Connection} · {Run.Series.Length}";
+        public string Caption => $"{Run.Time.ToLocalTime():g} · {Run.Connection} · {Run.Series.Length}" +
+            (Run.Origin == "web-v2" ? " · Web" : "");
     }
     private sealed record GameItem(GameRun Run)
     {
@@ -80,7 +81,7 @@ internal sealed partial class MainWindow
             if (new FileInfo(dialog.FileName).Length > 16 * 1024 * 1024)
                 throw new InvalidDataException(L("Размер файла превышает 16 МиБ.", "Import exceeds 16 MiB."));
             var incoming = Path.GetExtension(dialog.FileName).Equals(".csv", StringComparison.OrdinalIgnoreCase)
-                ? Data.ImportCsv(dialog.FileName) : Data.Read<Run[]>(dialog.FileName) ?? [];
+                ? Data.ImportCsv(dialog.FileName) : WebImport.ReadJson(dialog.FileName);
             var merged = Data.MergeRuns(runs, incoming);
             Data.Write(Path.Combine(Data.Folder, "history.json"), merged);
             runs.Clear();

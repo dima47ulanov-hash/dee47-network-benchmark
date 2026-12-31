@@ -71,9 +71,24 @@ internal sealed class UpdateService(string channel) : IDisposable
 
     public async Task DownloadAsync(Action<int> progress, CancellationToken token)
     {
-        if (Manager is not { } manager || Available is not { } update)
+        if (Manager is not { } manager || Available is not { } update || Policy is not { } policy)
             throw new InvalidOperationException("No verified update available.");
+        var full = policy.Files.Single(x => x.Kind == "full");
+        string path = Path.Combine(Velopack.Locators.VelopackLocator.Current.PackagesDir!, full.Name);
+        if (File.Exists(path))
+        {
+            try { await ReleaseSecurity.VerifyFileAsync(path, full, token); }
+            catch (CryptographicException) { File.Delete(path); }
+        }
         await manager.DownloadUpdatesAsync(update, progress, token);
+        try { await ReleaseSecurity.VerifyFileAsync(path, full, token); }
+        catch (CryptographicException) when (update.DeltasToTarget.Length != 0)
+        {
+            // Delta reconstruction must result in the exact signed full package.
+            File.Delete(path);
+            await manager.DownloadUpdatesAsync(new UpdateInfo(update.TargetFullRelease, false, null, []), progress, token);
+            await ReleaseSecurity.VerifyFileAsync(path, full, token);
+        }
     }
 
     public async Task ApplyAsync(string downloadedName, CancellationToken token)
@@ -86,7 +101,7 @@ internal sealed class UpdateService(string channel) : IDisposable
         var file = policy.Files.Single(x => x.Kind == "full");
         await ReleaseSecurity.VerifyFileAsync(Path.Combine(Velopack.Locators.VelopackLocator.Current.PackagesDir!, file.Name), file, token);
         token.ThrowIfCancellationRequested();
-        manager.ApplyUpdatesAndRestart(update.TargetFullRelease);
+        manager.ApplyUpdatesAndRestart(update.TargetFullRelease, Program.RestartArguments);
     }
 
     private static byte[] ReadPublicKey()

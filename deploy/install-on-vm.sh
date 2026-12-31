@@ -22,23 +22,38 @@ install -d -o root -g root -m 0755 /usr/local/lib/dee47-windows /etc/dee47-windo
 install -d -o dee47-windows-mirror -g dee47-windows-mirror -m 0755 /srv/dee47-windows{,/feed,/versions}
 install -d -o dee47-windows-mirror -g dee47-windows-mirror -m 0700 /srv/dee47-windows/staging
 ln -sfnT /srv/dee47-windows /srv/dee47-windows-public/windows-benchmark
-install -m 0644 "$stage/mirror.py" "$stage/feedback.py" /usr/local/lib/dee47-windows
+install -m 0644 "$stage/mirror.py" "$stage/feedback.py" "$stage/speed.py" /usr/local/lib/dee47-windows
 openssl pkey -pubin -inform DER -in "$stage/public-key.der" -out "$before/public-key.pem"
 install -m 0644 "$before/public-key.pem" /etc/dee47-windows/public-key.pem
-python3 -m py_compile /usr/local/lib/dee47-windows/{mirror,feedback}.py
+python3 -m py_compile /usr/local/lib/dee47-windows/{mirror,feedback,speed}.py
 install -m 0644 "$stage/dee47-windows-mirror.service" "$stage/dee47-windows-mirror.timer" \
-  "$stage/dee47-windows-feedback.service" /etc/systemd/system
-install -m 0644 "$stage/windows-benchmark-server.inc" /etc/dee47-windows/nginx-server.inc
+  "$stage/dee47-windows-feedback.service" "$stage/dee47-windows-speed.service" /etc/systemd/system
+if ! test -f /srv/dee47-windows-public/benchmark-download.bin; then
+  dd if=/dev/urandom of="$before/speed.bin" bs=1M count=12 status=none
+  install -m 0644 "$before/speed.bin" /srv/dee47-windows-public/benchmark-download.bin
+fi
+printf 'ok\n' > "$before/speed.txt"
+install -m 0644 "$before/speed.txt" /srv/dee47-windows-public/benchmark-ping.txt
+include=/etc/dee47-windows/nginx-server.inc
+if test -f "$include"; then cp -a "$include" "$before/include"; fi
+install -m 0644 "$stage/windows-benchmark-server.inc" "$include"
 limit=/etc/nginx/conf.d/dee47-windows-limit.conf
 had_limit=no
 if test -f "$limit"; then
   cp -a "$limit" "$before/limit"
   had_limit=yes
 fi
-printf '%s\n' 'limit_req_zone $binary_remote_addr zone=dee47_windows_feedback:1m rate=2r/m;' > "$limit"
+cat > "$limit" <<'NGINX'
+limit_req_zone $binary_remote_addr zone=dee47_windows_feedback:1m rate=2r/m;
+limit_req_zone $binary_remote_addr zone=dee47_windows_speed:1m rate=20r/m;
+limit_req_zone $binary_remote_addr zone=dee47_windows_speed_ping:1m rate=8r/s;
+limit_conn_zone $binary_remote_addr zone=dee47_windows_speed_ip:1m;
+limit_conn_zone $server_name zone=dee47_windows_speed_total:1m;
+NGINX
 rollback() {
   install -m 0644 "$before/nginx" "$config"
   install -m 0644 "$before/index.html" "$site/index.html"
+  if test -f "$before/include"; then install -m 0644 "$before/include" "$include"; else rm -f -- "$include"; fi
   if test "$had_limit" = yes; then install -m 0644 "$before/limit" "$limit"; else rm -f -- "$limit"; fi
   nginx -t && systemctl reload nginx
 }
@@ -90,6 +105,7 @@ done
 nginx -t
 systemctl daemon-reload
 systemctl enable --now dee47-windows-feedback.service
+systemctl enable --now dee47-windows-speed.service
 systemctl enable --now dee47-windows-mirror.timer
 systemctl reload nginx
 host=(--resolve dee47.ru:443:127.0.0.1 --max-time 8 -fsS)
@@ -100,5 +116,5 @@ for path in / /cluster.html /vpn-benchmark/resources.js /vpn-benchmark/probe.txt
   curl "${host[@]}" "https://dee47.ru$path" -o "$before/content"
   sha256sum "$before/content" | cut -d ' ' -f1
 done
-systemctl is-active dee47-windows-feedback.service dee47-windows-mirror.timer
+systemctl is-active dee47-windows-feedback.service dee47-windows-speed.service dee47-windows-mirror.timer
 trap - ERR

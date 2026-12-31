@@ -12,6 +12,7 @@ internal static class Program
     internal static string Version => (Assembly.GetExecutingAssembly()
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0").Split('+')[0];
     internal const string Repository = "https://github.com/dima47ulanov-hash/dee47-network-benchmark";
+    internal static string[] RestartArguments { get; private set; } = [];
 
     [STAThread]
     public static void Main(string[] args)
@@ -20,7 +21,20 @@ internal static class Program
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
         string? smoke = args.Length == 2 && args[0] == "--smoke" ? Path.GetFullPath(args[1]) : null;
         if (smoke is not null) Data.Folder = Path.Combine(smoke, "isolated-data");
-        using var singleInstance = new Mutex(false, $"Local\\dee47.NetworkBenchmark.{Environment.UserName}");
+        int dataArgument = Array.IndexOf(args, "--data-dir");
+        if (smoke is null && dataArgument >= 0)
+        {
+            if (dataArgument + 1 >= args.Length || !Path.IsPathFullyQualified(args[dataArgument + 1]))
+            {
+                MessageBox.Show("--data-dir requires an absolute path.");
+                return;
+            }
+            Data.Folder = Path.GetFullPath(args[dataArgument + 1]);
+            RestartArguments = ["--data-dir", Data.Folder];
+        }
+        string storageHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            Encoding.UTF8.GetBytes(Path.TrimEndingDirectorySeparator(Data.Folder).ToUpperInvariant())));
+        using var singleInstance = new Mutex(false, $"Local\\dee47.NetworkBenchmark.{Environment.UserName}.{storageHash}");
         bool owned;
         try { owned = singleInstance.WaitOne(args.Contains("--telemetry") ? 5000 : 100); }
         catch (AbandonedMutexException) { owned = true; }

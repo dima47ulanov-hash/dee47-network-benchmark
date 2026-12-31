@@ -20,7 +20,7 @@ Check(Metrics.From(new(target with { Method = Method.HttpGet }, [new(start, null
 
 var first = new Run(Guid.NewGuid(), start, "=A1", options, [series]);
 var second = first with { Id = Guid.NewGuid(), Connection = "VPN", Series = [series with
-    { Samples = [new(start, 2, ""), new(start, 4, ""), new(start, 6, "")] }] };
+    { Samples = [new(start, 2, ""), new(start, 3, ""), new(start, 5, ""), new(start, 6, "")] }] };
 var comparable = Compare.Runs([first, second], new Dictionary<string, double>());
 Check(comparable.Length == 2 && comparable[1].DeltaMs == 1, "comparison calculates median delta");
 Check(Compare.Runs([first, second with { Options = options with { TimeoutMs = 900 } }],
@@ -41,6 +41,19 @@ try
     Data.Write(jsonPath, imported);
     Check(Data.Read<Run[]>(jsonPath)!.Length == 2, "atomic JSON writes");
     Check(Data.MergeRuns(imported, imported).Length == 2, "duplicate history identifiers are deduplicated");
+    File.WriteAllText(jsonPath, """
+        {"id":"d5bd7637-3453-40c3-9836-478f73df73cf","date":"2026-01-01T12:00:00Z","name":"Web",
+         "tuning":{"version":2,"count":1,"timeout":2500},"ip":"omitted-by-import",
+         "rows":[{"target":{"id":"dee47","name":{"en":"dee47","ru":"dee47"},"category":"own",
+            "url":"/vpn-benchmark/probe.txt","method":"HEAD","mode":"same-origin","bust":true},
+            "samples":[{"kind":"opaque","ms":55.5}]}]}
+        """);
+    var web = WebImport.ReadJson(jsonPath).Single();
+    Check(web.Origin == "web-v2" && web.Series[0].Samples[0].Ms == 55.5 &&
+        web.Series[0].Target.Endpoint == "https://dee47.ru/vpn-benchmark/probe.txt" &&
+        !JsonSerializer.Serialize(web).Contains("omitted-by-import"), "web import preserves method and discards public IP");
+    Check(Compare.Runs([web, web with { Origin = "desktop-v1" }], new Dictionary<string, double>()).Length == 0,
+        "web and desktop observations are not ranked together");
 
     using var listener = new TcpListener(IPAddress.Loopback, 0);
     listener.Start();

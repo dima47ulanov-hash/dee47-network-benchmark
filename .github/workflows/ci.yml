@@ -20,4 +20,4 @@ jobs:
           dotnet-version: '10.0.x'
       - run: dotnet build src/App/App.csproj -c Release -r win-x64
       - run: dotnet run --project tests/Checks/Checks.csproj -c Release
-      - run: python -m py_compile deploy/mirror.py deploy/feedback.py
+      - run: python -m py_compile deploy/mirror.py deploy/feedback.py deploy/speed.py
