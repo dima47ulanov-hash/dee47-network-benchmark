@@ -251,6 +251,9 @@ internal sealed partial class MainWindow : Window
             brush.Freeze();
             Resources[keys[i]] = brush;
         }
+        foreach (Chart chart in page.Children.OfType<Chart>()) chart.InvalidateVisual();
+        if (overlay is not null) overlay.Background = (Brush)Resources["Panel"];
+        if (overlayText is not null) overlayText.Foreground = (Brush)Resources["Ink"];
     }
 
     private void OnSystemPreference(object sender, UserPreferenceChangedEventArgs e)

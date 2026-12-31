@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1-beta.1
+
+- After restarting, Updates recognizes a previously downloaded package only after revalidating its signed digest.
+- Live charts and the compact overlay refresh colors when the system theme changes.
+
 ## 0.1.0
 
 - Local ICMP, TCP, TLS, system DNS, HTTP GET/HEAD, authorized UDP echo and IPv4 traceroute.
