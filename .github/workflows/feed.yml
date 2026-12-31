@@ -51,3 +51,5 @@ jobs:
             ./tools/sign-feed.ps1 -Channel $channel -Existing (Join-Path $work "$channel.json") -Output $new -Withdraw:($env:WITHDRAW -eq 'true')
             gh release upload update-feeds $new --repo $repo --clobber
             if ($LASTEXITCODE -ne 0) { throw 'Feed upload failed.' }
+          }
+          exit 0
