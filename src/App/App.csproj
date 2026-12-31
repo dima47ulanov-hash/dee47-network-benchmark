@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Dee47.NetworkBenchmark</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <EmbeddedResource Include="../../release/public-key.der" LogicalName="Dee47.ReleasePublicKey" Condition="Exists('../../release/public-key.der')" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.28" />
+    <Content Include="../../catalog/*.json" CopyToOutputDirectory="PreserveNewest" Link="catalog/%(Filename)%(Extension)" />
+    <Content Include="../../docs/methodology*.md" CopyToOutputDirectory="PreserveNewest" Link="docs/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

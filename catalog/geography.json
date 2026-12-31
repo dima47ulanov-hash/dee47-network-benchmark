@@ -1,0 +1,210 @@
+[
+  {
+    "id": "geo-moscow",
+    "category": "geo",
+    "name": "Moscow · Mnogoweb",
+    "nameRu": "Москва · Mnogoweb",
+    "endpoint": "https://msk.loc.mnogoweb.com/",
+    "method": "HttpHead",
+    "source": "https://msk.loc.mnogoweb.com/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-spb",
+    "category": "geo",
+    "name": "Saint Petersburg · Selectel",
+    "nameRu": "Санкт-Петербург · Selectel",
+    "endpoint": "https://speedtest.selectel.ru/10MB",
+    "method": "HttpHead",
+    "source": "https://2ip.io/ru/whois/?ip=speedtest.selectel.ru",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-ekb",
+    "category": "geo",
+    "name": "Yekaterinburg · EKACOD",
+    "nameRu": "Екатеринбург · EKACOD",
+    "endpoint": "https://lg.ekacod.ru/",
+    "method": "HttpHead",
+    "source": "https://lg.ekacod.ru/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-nsk",
+    "category": "geo",
+    "name": "Novosibirsk · Mnogoweb",
+    "nameRu": "Новосибирск · Mnogoweb",
+    "endpoint": "https://nsk.loc.mnogoweb.com/",
+    "method": "HttpHead",
+    "source": "https://nsk.loc.mnogoweb.com/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-fi",
+    "category": "geo",
+    "name": "Finland · Helsinki",
+    "nameRu": "Финляндия · Хельсинки",
+    "endpoint": "https://hel.loc.mnogoweb.com/",
+    "method": "HttpHead",
+    "source": "https://hel.loc.mnogoweb.com/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-de",
+    "category": "geo",
+    "name": "Germany · Frankfurt",
+    "nameRu": "Германия · Франкфурт",
+    "endpoint": "https://fra-de-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-nl",
+    "category": "geo",
+    "name": "Netherlands · Amsterdam",
+    "nameRu": "Нидерланды · Амстердам",
+    "endpoint": "https://ams-nl-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-lv",
+    "category": "geo",
+    "name": "Latvia · Riga",
+    "nameRu": "Латвия · Рига",
+    "endpoint": "https://lv.edisglobal.com/",
+    "method": "HttpHead",
+    "source": "https://lv.edisglobal.com/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-pl",
+    "category": "geo",
+    "name": "Poland · Warsaw",
+    "nameRu": "Польша · Варшава",
+    "endpoint": "https://waw-pl-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-uk",
+    "category": "geo",
+    "name": "United Kingdom · London",
+    "nameRu": "Великобритания · Лондон",
+    "endpoint": "https://lon-gb-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-fr",
+    "category": "geo",
+    "name": "France · Paris",
+    "nameRu": "Франция · Париж",
+    "endpoint": "https://par-fr-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-use",
+    "category": "geo",
+    "name": "US East · New Jersey",
+    "nameRu": "США, восток · Нью-Джерси",
+    "endpoint": "https://nj-us-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-usw",
+    "category": "geo",
+    "name": "US West · Los Angeles",
+    "nameRu": "США, запад · Лос-Анджелес",
+    "endpoint": "https://lax-ca-us-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-tr",
+    "category": "geo",
+    "name": "Turkey · Istanbul",
+    "nameRu": "Турция · Стамбул",
+    "endpoint": "https://lg-tr1.hostry.com/",
+    "method": "HttpHead",
+    "source": "https://help.hostry.com/knowledge-base/looking-glass-test-ips-from-hostry/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-kz",
+    "category": "geo",
+    "name": "Kazakhstan · Almaty",
+    "nameRu": "Казахстан · Алматы",
+    "endpoint": "https://alm.loc.mnogoweb.com/",
+    "method": "HttpHead",
+    "source": "https://alm.loc.mnogoweb.com/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-sg",
+    "category": "geo",
+    "name": "Singapore · Vultr",
+    "nameRu": "Сингапур · Vultr",
+    "endpoint": "https://sgp-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-jp",
+    "category": "geo",
+    "name": "Japan · Tokyo",
+    "nameRu": "Япония · Токио",
+    "endpoint": "https://hnd-jp-ping.vultr.com/",
+    "method": "HttpHead",
+    "source": "https://www.vultr.com/resources/faq/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-hk",
+    "category": "geo",
+    "name": "Hong Kong · EDIS",
+    "nameRu": "Гонконг · EDIS",
+    "endpoint": "https://hk.edisglobal.com/",
+    "method": "HttpHead",
+    "source": "https://hk.edisglobal.com/",
+    "location": "provider",
+    "quick": true
+  },
+  {
+    "id": "geo-vvo",
+    "category": "geo",
+    "name": "Vladivostok · Podryad",
+    "nameRu": "Владивосток · Подряд",
+    "endpoint": "https://speedtest-mini.podryad.net/",
+    "method": "HttpHead",
+    "source": "https://podryad.tv/vladivostok/support/diaghnostika-podkliuchieniia",
+    "disabled": true
+  }
+]
