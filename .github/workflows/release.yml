@@ -35,6 +35,11 @@ jobs:
           "channel=$channel" >> $env:GITHUB_OUTPUT
       - run: dotnet run --project tests/Checks/Checks.csproj -c Release
       - run: dotnet tool install vpk --version 1.2.161 --tool-path "$env:RUNNER_TEMP/vpk"
+      - name: Fetch verified delta baseline
+        shell: pwsh
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+        run: ./tools/seed-delta.ps1 -Channel $env:CHANNEL -Destination artifacts/release
       - name: Package
         shell: pwsh
         env:

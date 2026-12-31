@@ -270,9 +270,10 @@ internal sealed partial class MainWindow
         Subheading(L("Скорость и Bufferbloat", "Throughput and bufferbloat"));
         Paragraph(L("Два параллельных потока по 12 МиБ на каждое направление. Bufferbloat показывает изменение HTTP-задержки под нагрузкой при наличии не менее трёх отсчётов. Используйте сервер с явно разрешёнными тестами.",
             "Two parallel 12 MiB streams per direction. Bufferbloat reports the change in HTTP latency under load when at least three samples are available. Choose a server that permits these transfers."));
-        var down = Entry("https://speed.cloudflare.com/__down?bytes=12582912", 270);
-        var up = Entry("https://speed.cloudflare.com/__up?bytes=12582912", 270);
-        var latency = Entry("https://speed.cloudflare.com/__down?bytes=0", 270);
+        const string speedOrigin = "https://dee47.ru/windows-benchmark/speed/";
+        var down = Entry(speedOrigin + "download.bin", 270);
+        var up = Entry(speedOrigin + "upload", 270);
+        var latency = Entry(speedOrigin + "ping", 270);
         page.Children.Add(RowOf(Field("Download GET", down), Field("Upload POST", up), Field("Latency GET", latency)));
         async Task Transfer(bool loaded) => await RunJobAsync(async stop =>
         {

@@ -220,6 +220,7 @@ internal sealed class TrafficSession : IDisposable
         session = new TraceEventSession($"dee47-network-{Guid.NewGuid():N}") { StopOnDispose = true };
         try
         {
+            session.EnableKernelProvider(KernelTraceEventParser.Keywords.NetworkTCPIP);
             var kernel = session.Source.Kernel;
             kernel.TcpIpSend += e => Count(e.ProcessID, "TCP4", e.saddr, e.sport, e.daddr, e.dport, e.size, false);
             kernel.TcpIpRecv += e => Count(e.ProcessID, "TCP4", e.daddr, e.dport, e.saddr, e.sport, e.size, true);
@@ -229,7 +230,6 @@ internal sealed class TrafficSession : IDisposable
             kernel.UdpIpRecv += e => Count(e.ProcessID, "UDP4", e.daddr, e.dport, e.saddr, e.sport, e.size, true);
             kernel.UdpIpSendIPV6 += e => Count(e.ProcessID, "UDP6", e.saddr, e.sport, e.daddr, e.dport, e.size, false);
             kernel.UdpIpRecvIPV6 += e => Count(e.ProcessID, "UDP6", e.daddr, e.dport, e.saddr, e.sport, e.size, true);
-            session.EnableKernelProvider(KernelTraceEventParser.Keywords.NetworkTCPIP);
             worker = Task.Factory.StartNew(() => session.Source.Process(), CancellationToken.None,
                 TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }
