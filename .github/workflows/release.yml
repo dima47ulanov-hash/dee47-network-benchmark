@@ -95,6 +95,11 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ format('refs/tags/{0}', needs.build.outputs.tag) }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: publisher
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: release-files
@@ -113,4 +118,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CHANNEL: ${{ needs.build.outputs.channel }}
           RELEASE_TAG: ${{ needs.build.outputs.tag }}
-        run: ./tools/publish-github.ps1 -Channel $env:CHANNEL -Tag $env:RELEASE_TAG
+        run: ./publisher/tools/publish-github.ps1 -Channel $env:CHANNEL -Tag $env:RELEASE_TAG -NotesFile ./CHANGELOG.md
