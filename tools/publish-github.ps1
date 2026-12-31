@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)] [ValidatePattern('^v[0-9][0-9A-Za-z.-]*$')] [string] $Tag,
     [string] $Directory = 'artifacts/release',
     [string] $GitHub = 'gh',
-    [string] $Repo = 'dima47ulanov-hash/dee47-network-benchmark'
+    [string] $Repo = 'dima47ulanov-hash/dee47-network-benchmark',
+    [string] $NotesFile = (Join-Path (Split-Path -Parent $PSScriptRoot) 'CHANGELOG.md')
 )
 $ErrorActionPreference = 'Stop'
 $assets = Join-Path $Directory "$Channel.json"
@@ -30,13 +31,21 @@ try {
         $after = [System.Management.Automation.SemanticVersion]::Parse($policy.version)
         if ($after -le $before) { throw 'The selected channel has already published this version or a newer one.' }
     }
-    & $GitHub release view $Tag --repo $Repo 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) { throw 'A release with this exact tag already exists.' }
-    $extra = if ($Channel -eq 'beta') { @('--prerelease','--latest=false') } else { @('--latest') }
-    $notes = Join-Path (Split-Path -Parent $PSScriptRoot) 'CHANGELOG.md'
-    & $GitHub release create $Tag --verify-tag --draft --repo $Repo --title "dee47 Network Benchmark $Tag" --notes-file $notes @extra @products
-    if ($LASTEXITCODE -ne 0) { throw 'GitHub draft creation or asset upload failed.' }
-    & $GitHub release edit $Tag --draft=false --repo $Repo @extra
+    $draft = & $GitHub release view $Tag --repo $Repo --json isDraft --jq .isDraft 2>$null
+    $options = if ($Channel -eq 'beta') { @('--prerelease','--latest=false') } else { @('--latest=true') }
+    if ($LASTEXITCODE -ne 0) {
+        $arguments = @('release','create',$Tag,'--verify-tag','--draft','--repo',$Repo,
+            '--title',"dee47 Network Benchmark $Tag",'--notes-file',$NotesFile) + @($options)
+        & $GitHub @arguments
+        if ($LASTEXITCODE -ne 0) { throw 'GitHub draft creation failed.' }
+    } elseif ($draft -ne 'true') {
+        throw 'A public release with this exact tag already exists.'
+    }
+    $arguments = @('release','upload',$Tag,'--clobber','--repo',$Repo,'--') + $products
+    & $GitHub @arguments
+    if ($LASTEXITCODE -ne 0) { throw 'GitHub draft asset upload failed.' }
+    $arguments = @('release','edit',$Tag,'--draft=false','--repo',$Repo) + @($options)
+    & $GitHub @arguments
     if ($LASTEXITCODE -ne 0) { throw 'GitHub did not publish the tagged release.' }
     & $GitHub release upload update-feeds $assets --clobber --repo $Repo
     if ($LASTEXITCODE -ne 0) { throw 'Tagged release published but signed feed upload failed.' }
