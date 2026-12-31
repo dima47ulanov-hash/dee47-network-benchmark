@@ -1,0 +1,6 @@
+#windows-app figure { margin: 18px 0; }
+#windows-app img { width: 100%; height: auto; display: block; border: 2px solid var(--line); border-radius: 9px; }
+#windows-app .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+#windows-app details { margin-top: 12px; }
+#windows-app pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#windows-app [hidden] { display: none !important; }

@@ -1,0 +1,53 @@
+name: Refresh signed release metadata
+on:
+  schedule:
+    - cron: '37 3 * * 2'
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [stable, beta]
+      withdraw:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    environment: windows-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEE47_SIGNING_KEY: ${{ secrets.DEE47_SIGNING_KEY }}
+          REQUESTED_CHANNEL: ${{ inputs.channel }}
+          WITHDRAW: ${{ inputs.withdraw }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = $env:GITHUB_REPOSITORY
+          $channels = if ($env:REQUESTED_CHANNEL) { @($env:REQUESTED_CHANNEL) } else { @('stable','beta') }
+          foreach ($channel in $channels) {
+            $work = Join-Path $env:RUNNER_TEMP $channel
+            New-Item $work -ItemType Directory -Force | Out-Null
+            gh release download update-feeds --repo $repo --pattern "$channel.json" --dir $work
+            if ($LASTEXITCODE -ne 0) {
+              if ($env:GITHUB_EVENT_NAME -eq 'schedule') { continue }
+              throw 'Signed channel could not be found.'
+            }
+            $new = Join-Path $work "new/$channel.json"
+            New-Item (Split-Path -Parent $new) -ItemType Directory | Out-Null
+            ./tools/sign-feed.ps1 -Channel $channel -Existing (Join-Path $work "$channel.json") -Output $new -Withdraw:($env:WITHDRAW -eq 'true')
+            gh release upload update-feeds $new --repo $repo --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'Feed upload failed.' }

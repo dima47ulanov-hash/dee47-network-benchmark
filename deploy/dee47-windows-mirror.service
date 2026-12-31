@@ -1,0 +1,17 @@
+[Unit]
+Description=Mirror signed dee47 Network Benchmark releases
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=dee47-windows-mirror
+Group=dee47-windows-mirror
+ExecStart=/usr/bin/python3 /usr/local/lib/dee47-windows/mirror.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/dee47-windows
+TimeoutStartSec=900
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

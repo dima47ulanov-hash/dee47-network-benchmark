@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for signed Windows releases
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=2min
+Unit=dee47-windows-mirror.service
+
+[Install]
+WantedBy=timers.target

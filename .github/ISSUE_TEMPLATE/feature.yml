@@ -1,0 +1,10 @@
+name: Feature / Предложение
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: What are you trying to accomplish?
+    validations:
+      required: true

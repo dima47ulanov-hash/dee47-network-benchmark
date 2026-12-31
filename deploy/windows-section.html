@@ -1,0 +1,28 @@
+<section class="section" id="windows-app" aria-labelledby="windows-title">
+  <h2 id="windows-title">dee47 Network Benchmark · Windows</h2>
+  <div class="card">
+    <p data-windows-lang="ru">Локальная диагностика сети, сравнение VPN и мониторинг игровых соединений. Windows 10 22H2 или Windows 11, x64. Среда .NET входит в сборку.</p>
+    <p data-windows-lang="en" hidden>Local network diagnostics, VPN comparisons, and game connection monitoring. Windows 10 22H2 or Windows 11, x64. The .NET runtime is bundled.</p>
+    <figure>
+      <img id="windows-screenshot" src="/vpn-benchmark/windows-ru.png" alt="dee47 Network Benchmark" width="1200" height="820" loading="lazy" decoding="async">
+    </figure>
+    <p id="windows-version" role="status"></p>
+    <div class="actions">
+      <a class="btn primary" id="windows-exe" hidden>Windows EXE</a>
+      <a class="btn" id="windows-portable" hidden>Portable ZIP</a>
+      <a class="btn" id="windows-checksums" hidden>SHA-256</a>
+      <a class="btn" href="https://github.com/dima47ulanov-hash/dee47-network-benchmark">GitHub</a>
+      <a class="btn" href="https://github.com/dima47ulanov-hash/dee47-network-benchmark/issues" id="windows-feedback">Обратная связь</a>
+    </div>
+    <details id="windows-changes" hidden>
+      <summary id="windows-changes-title">Изменения</summary>
+      <pre id="windows-changes-notes"></pre>
+    </details>
+    <details>
+      <summary id="windows-method-title">Методология Windows</summary>
+      <p data-windows-lang="ru">Обычный Speedtest измеряет пропускную способность до своей точки. Это приложение измеряет доступность отдельных ресурсов, маршрут, задержку и поведение под нагрузкой. Для игры важен путь до её сервера или ретранслятора. VPN может улучшить или ухудшить этот маршрут. При раздельной маршрутизации тест и игра могут идти разными путями.</p>
+      <p data-windows-lang="en" hidden>A conventional speed test measures throughput to its test endpoint. This app measures service reachability, routes, latency, and performance under load. A game depends on the path to its server or relay. A VPN can improve or worsen that path. Split routing can send the game and benchmark over different routes.</p>
+      <a id="windows-method-link" href="https://github.com/dima47ulanov-hash/dee47-network-benchmark/blob/main/docs/methodology.ru.md">Полная методология</a>
+    </details>
+  </div>
+</section>

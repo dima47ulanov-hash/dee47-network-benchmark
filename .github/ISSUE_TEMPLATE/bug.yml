@@ -1,0 +1,17 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version and Windows build
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected behavior
+      description: Include the test protocol and a public endpoint if relevant. Redact private information.
+    validations:
+      required: true
