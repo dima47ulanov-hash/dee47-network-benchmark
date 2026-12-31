@@ -69,7 +69,10 @@ internal sealed partial class MainWindow
             if (MessageBox.Show(L("Windows запросит повышение прав для захвата сетевых событий ETW. Перезапустить приложение?",
                 "Windows will request elevation to collect network ETW events. Restart the application?"),
                 Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
-            Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--telemetry") { UseShellExecute = true, Verb = "runas" });
+            var start = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
+            start.ArgumentList.Add("--telemetry");
+            foreach (string argument in Program.RestartArguments) start.ArgumentList.Add(argument);
+            Process.Start(start);
             Exit();
         })));
 

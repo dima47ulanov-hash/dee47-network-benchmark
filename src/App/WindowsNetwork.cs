@@ -49,6 +49,8 @@ internal static class WindowsNetwork
                 {
                     string name = process.ProcessName;
                     string tag = Profiles.GetValueOrDefault(name, "");
+                    if (name is "java" or "javaw" && process.MainWindowTitle.StartsWith("Minecraft", StringComparison.OrdinalIgnoreCase))
+                        tag = "Minecraft";
                     DateTime? started = null;
                     try { started = process.StartTime; }
                     catch (Win32Exception) { }

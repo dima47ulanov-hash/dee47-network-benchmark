@@ -86,7 +86,7 @@ internal sealed class UpdateService(string channel) : IDisposable
         var file = policy.Files.Single(x => x.Kind == "full");
         await ReleaseSecurity.VerifyFileAsync(Path.Combine(Velopack.Locators.VelopackLocator.Current.PackagesDir!, file.Name), file, token);
         token.ThrowIfCancellationRequested();
-        manager.ApplyUpdatesAndRestart(update.TargetFullRelease);
+        manager.ApplyUpdatesAndRestart(update.TargetFullRelease, Program.RestartArguments);
     }
 
     private static byte[] ReadPublicKey()
