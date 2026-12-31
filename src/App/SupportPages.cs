@@ -77,6 +77,8 @@ internal sealed partial class MainWindow
             updater ??= new UpdateService(settings.Channel);
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             await updater.CheckAsync(timeout.Token);
+            downloadedName = await updater.ReadyPackageAsync(timeout.Token);
+            updateProgress = downloadedName is null ? 0 : 100;
             if (updater.Available is { } available)
             {
                 updateMessage = L($"Доступна версия {available.TargetFullRelease.Version}.",

@@ -91,6 +91,17 @@ internal sealed class UpdateService(string channel) : IDisposable
         }
     }
 
+    public async Task<string?> ReadyPackageAsync(CancellationToken token)
+    {
+        if (Available is null || Policy is not { } policy) return null;
+        var full = policy.Files.Single(x => x.Kind == "full");
+        string path = Path.Combine(Velopack.Locators.VelopackLocator.Current.PackagesDir!, full.Name);
+        if (!File.Exists(path)) return null;
+        try { await ReleaseSecurity.VerifyFileAsync(path, full, token); }
+        catch (Exception e) when (e is IOException or CryptographicException) { return null; }
+        return full.Name;
+    }
+
     public async Task ApplyAsync(string downloadedName, CancellationToken token)
     {
         // Recheck authorisation in case the update was withdrawn after downloading.
